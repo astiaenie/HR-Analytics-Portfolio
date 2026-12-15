@@ -2,9 +2,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from sqlalchemy import create_engine
-import os
-from dotenv import load_dotenv
+from pathlib import Path
 
 # PAGE CONFIGURATION
 st.set_page_config(
@@ -14,27 +12,16 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# DATABASE CONNECTION
-# DATABASE CONNECTION
-load_dotenv()
+# LOAD DATA FROM CSV
+BASE_DIR = Path(__file__).parent
 
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_HOST = os.getenv("DB_HOST")
-DB_PORT = os.getenv("DB_PORT")
-DB_NAME = os.getenv("DB_NAME")
-
-engine = create_engine(
-    f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
-)
-# LOAD DATABASE
 @st.cache_data
 def load_data():
-    employees = pd.read_sql("SELECT * FROM employees", engine)
-    attendance = pd.read_sql("SELECT * FROM attendance", engine)
-    performance = pd.read_sql("SELECT * FROM performance", engine)
-    salary = pd.read_sql("SELECT * FROM salary_history", engine)
-    departments = pd.read_sql("SELECT * FROM departments", engine)
+    employees = pd.read_csv(BASE_DIR / "employees.csv")
+    attendance = pd.read_csv(BASE_DIR / "attendance.csv")
+    performance = pd.read_csv(BASE_DIR / "performance.csv")
+    salary = pd.read_csv(BASE_DIR / "salary_history.csv")
+    departments = pd.read_csv(BASE_DIR / "departments.csv")
 
     return employees, attendance, performance, salary, departments
 
@@ -86,7 +73,6 @@ st.markdown("""
 [data-testid="stMain"] .stMarkdown {
     color: #334155 !important;
 }
-
 
 div[data-testid="stMetric"] {
     background: white;
@@ -172,7 +158,7 @@ filtered_attendance = attendance[
 ]
 
 st.sidebar.divider()
-st.sidebar.caption("Data Source: PostgreSQL")
+st.sidebar.caption("Data Source: Project CSV Files")
 st.sidebar.caption("Dashboard: Streamlit + Plotly")
 
 # WORKFORCE OVERVIEW
@@ -455,7 +441,6 @@ st.download_button(
     file_name="employee_data.csv",
     mime="text/csv"
 )
-
 
 st.divider()
 
